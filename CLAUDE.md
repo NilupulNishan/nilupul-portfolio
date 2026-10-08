@@ -61,6 +61,8 @@ Moderation is after the fact: each submission emails a plain-text notification c
 
 **Styling**  - Tailwind CSS v4 (via `@tailwindcss/vite`) for utility classes. All global styles, the design tokens, and the light/dark theme live in `src/index.css`. The accent color is centralized in the `--accent` token (`:root` + `[data-theme="dark"]`); the toggle writes `document.documentElement.dataset.theme`.
 
-**Pagination**  - Case studies (the `CaseStudies` section on Home, backed by the `projects` array) use desktop pagination (3 per page) and mobile show-more (2 per batch). Certifications use responsive page sizes (3/4/6 depending on breakpoint) and mobile show-more (3 per batch). Both are driven by `SectionPagination` in `src/sections.jsx`.
+**Case studies list**  - The `CaseStudies` section on Home (backed by the `projects` array) is a single-column list, one project per row, in a 794px list centred in the shell so each row's hover box is equidistant from both side rails (the section header stays left-aligned), with every project shown at once and no pagination. Each row is one link to the repo; tags collapse to the first four plus a `+N` count. Each project carries an `icon` key (resolved through `projectIconMap` in `sections.jsx`) and a `color` RGB triplet; the row sets it as `--project-color`, which tints the icon tile at rest and the whole row on hover. A final hard-coded `More` row links to the GitHub repositories tab.
+
+**Pagination**  - Certifications use responsive page sizes (3/4/6 depending on breakpoint) and mobile show-more (3 per batch). Driven by `SectionPagination` in `src/sections.jsx`.
 
 **Deployment**  - Vercel. `public/sitemap.xml` and `public/robots.txt` are static. Analytics via `@vercel/analytics`.

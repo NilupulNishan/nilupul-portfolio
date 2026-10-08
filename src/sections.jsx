@@ -22,6 +22,7 @@ import {
   FaCubes,
   FaDatabase,
   FaEnvelope,
+  FaEllipsisH,
   FaFacebookSquare,
   FaGithub,
   FaGraduationCap,
@@ -35,8 +36,11 @@ import {
   FaRobot,
   FaStar,
   FaSun,
+  FaTerminal,
   FaTiktok,
+  FaUserCheck,
   FaWhatsapp,
+  FaWineGlassAlt,
 } from 'react-icons/fa';
 import {
   SiAndroidstudio,
@@ -97,8 +101,8 @@ const githubContributionSummary = {
   username: 'NilupulNishan',
 };
 
-const projectDesktopPageSize = 3;
-const projectMobileBatchSize = 2;
+// Tags shown per case-study row before the rest collapse into a "+N" count.
+const projectRowTagLimit = 4;
 
 // Light mode is hidden for now - flip to true to restore the theme toggle.
 // All light-mode CSS ([data-theme='light']) and logic is left intact.
@@ -127,6 +131,15 @@ const socialIconMap = {
   instagram: FaInstagram,
   facebook: FaFacebookSquare,
   whatsapp: FaWhatsapp,
+};
+
+// Keyed by the `icon` field on each entry in `projects` (portfolio.js).
+const projectIconMap = {
+  face: FaUserCheck,
+  terminal: FaTerminal,
+  chart: FaChartLine,
+  wine: FaWineGlassAlt,
+  robot: FaRobot,
 };
 
 const techIconMap = {
@@ -1215,27 +1228,7 @@ function TechStack() {
 }
 
 function CaseStudies() {
-  const width = useViewportWidth();
-  const isMobile = width < 720;
-  const [page, setPage] = useState(0);
-  const [mobileVisibleCount, setMobileVisibleCount] = useState(projectMobileBatchSize);
-  const totalPages = Math.ceil(projects.length / projectDesktopPageSize);
-  const visibleProjects = isMobile
-    ? projects.slice(0, mobileVisibleCount)
-    : projects.slice(page * projectDesktopPageSize, page * projectDesktopPageSize + projectDesktopPageSize);
-
-  useEffect(() => {
-    setPage(0);
-    setMobileVisibleCount(projectMobileBatchSize);
-  }, [isMobile]);
-
-  const showMoreProjects = () => {
-    setMobileVisibleCount((count) => Math.min(count + projectMobileBatchSize, projects.length));
-  };
-
-  const showLessProjects = () => {
-    setMobileVisibleCount(projectMobileBatchSize);
-  };
+  const githubProfile = socialLinks.find((link) => link.type === 'github')?.href;
 
   return (
     <section id="case-studies" className="section">
@@ -1244,60 +1237,59 @@ function CaseStudies() {
           A closer look at the apps, coursework, and software systems I have built while learning and shipping.
         </SectionHeader>
 
-        <AnimatePresence mode="wait">
-          <StaggerContainer
-            key={isMobile ? `mobile-projects-${mobileVisibleCount}` : `project-page-${page}`}
-            className="card-grid project-grid"
-          >
-            {visibleProjects.map((project) => (
-              <MotionCard key={project.title} className="content-card project-card">
-                <div className="project-preview" aria-hidden="true">
-                  <span>{project.title.slice(0, 2)}</span>
-                </div>
-                <div className="project-heading">
-                  <h3>{project.title}</h3>
-                  {project.period ? <span className="project-period">{project.period}</span> : null}
-                </div>
-                <p>{project.description}</p>
-                <div className="badge-list">
-                  {project.tags.map((tag) => (
-                    <span key={tag}>{tag}</span>
-                  ))}
-                </div>
-                <div className="project-links">
-                  {project.github ? (
-                    <a href={project.github} target="_blank" rel="noopener noreferrer">
-                      <FaGithub aria-hidden="true" /> GitHub
-                    </a>
-                  ) : null}
-                  {project.live ? (
-                    <a href={project.live} target="_blank" rel="noopener noreferrer">
-                      Live
-                    </a>
-                  ) : null}
-                  {!project.github && !project.live ? <small>Links unavailable</small> : null}
-                </div>
-              </MotionCard>
-            ))}
-          </StaggerContainer>
-        </AnimatePresence>
+        <StaggerContainer className="project-list">
+          {projects.map((project) => {
+            const href = project.github || project.live;
+            const RowTag = href ? 'a' : 'div';
+            const linkProps = href ? { href, target: '_blank', rel: 'noopener noreferrer' } : {};
+            const shownTags = project.tags.slice(0, projectRowTagLimit);
+            const hiddenTagCount = project.tags.length - shownTags.length;
+            const ProjectIcon = projectIconMap[project.icon];
+            const tintStyle = project.color ? { '--project-color': project.color } : undefined;
 
-        <SectionPagination
-          label="Case studies"
-          currentPage={page}
-          totalPages={totalPages}
-          onPrevious={() => setPage((value) => Math.max(value - 1, 0))}
-          onNext={() => setPage((value) => Math.min(value + 1, totalPages - 1))}
-          onPageChange={setPage}
-          isMobileShowMore={isMobile}
-          visibleCount={mobileVisibleCount}
-          totalItems={projects.length}
-          initialVisibleCount={projectMobileBatchSize}
-          onShowMore={showMoreProjects}
-          onShowLess={showLessProjects}
-          showMoreLabel="Show More Case Studies"
-          showLessLabel="Show Less"
-        />
+            return (
+              <MotionCard key={project.title} className="project-row" whileHover={undefined}>
+                <RowTag className="project-row-link" style={tintStyle} {...linkProps}>
+                  <span className="project-row-icon" aria-hidden="true">
+                    {ProjectIcon ? <ProjectIcon /> : project.title.slice(0, 2)}
+                  </span>
+                  <div className="project-row-body">
+                    <div className="project-row-heading">
+                      <h3>{project.title}</h3>
+                      {project.period ? <span className="project-period">{project.period}</span> : null}
+                    </div>
+                    <p className="project-row-description">{project.description}</p>
+                    <p className="project-row-tags">
+                      {shownTags.join(' · ')}
+                      {hiddenTagCount > 0 ? ` · +${hiddenTagCount}` : ''}
+                    </p>
+                  </div>
+                </RowTag>
+              </MotionCard>
+            );
+          })}
+
+          {githubProfile ? (
+            <MotionCard className="project-row" whileHover={undefined}>
+              <a
+                className="project-row-link project-row-link-more"
+                href={`${githubProfile}?tab=repositories`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span className="project-row-icon" aria-hidden="true">
+                  <FaEllipsisH />
+                </span>
+                <div className="project-row-body">
+                  <div className="project-row-heading">
+                    <h3>More</h3>
+                  </div>
+                  <p className="project-row-description">Find other open-source projects on GitHub</p>
+                </div>
+              </a>
+            </MotionCard>
+          ) : null}
+        </StaggerContainer>
       </div>
     </section>
   );

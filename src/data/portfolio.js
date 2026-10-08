@@ -207,16 +207,23 @@ export const labItems = [
   },
 ];
 
-// Ordered most recent first - CaseStudies paginates straight through the array, so
+// Ordered most recent first - CaseStudies lists the array top to bottom, so
 // the order here is the order on the page.
 //
 // The descriptions below restate what each project *is*, drawn from its title and
 // stack. They deliberately claim no results, metrics or impact, because none were
 // supplied - anything of that kind has to come from Nilupul rather than be inferred.
+//
+// `icon` is a key into `projectIconMap` in sections.jsx; `color` is a space-separated
+// RGB triplet that tints the icon tile and the row's hover background. Both are
+// optional - a row without them falls back to the title's first two letters in the
+// accent colour.
 export const projects = [
   {
     title: 'FaceMark LK',
     period: 'Present',
+    icon: 'face',
+    color: '255 122 36',
     description:
       'Privacy-first face attendance system with liveness detection, so a photo or a replayed video cannot be used to mark attendance.',
     tags: [
@@ -229,6 +236,8 @@ export const projects = [
   {
     title: 'Log Classification With Hybrid Classification Framework',
     period: 'June 2025',
+    icon: 'terminal',
+    color: '88 150 245',
     description:
       'Log message classifier that combines sentence-embedding models with an LLM served through Groq, exposed over a FastAPI service.',
     tags: ['Python', 'pandas', 'scikit-learn', 'sentence-transformers', 'FastAPI', 'Groq'],
@@ -238,6 +247,8 @@ export const projects = [
   {
     title: 'Sales Insight Prediction',
     period: 'April 2025',
+    icon: 'chart',
+    color: '77 204 137',
     description:
       'Predictive analysis of the Kaggle Superstore dataset, with modelling in scikit-learn and the findings reported through Power BI.',
     tags: ['Python', 'scikit-learn', 'Pandas', 'Seaborn', 'NumPy', 'Power BI'],
@@ -247,6 +258,8 @@ export const projects = [
   {
     title: 'Analysing and Visualising Wine Data',
     period: 'Dec 2024',
+    icon: 'wine',
+    color: '226 92 128',
     description:
       'Exploratory analysis and interactive dashboards over a wine dataset, built and presented for PyData Sri Lanka.',
     tags: ['Python', 'Pandas', 'Plotly Dash', 'Hugging Face', 'Transformers'],
@@ -256,6 +269,8 @@ export const projects = [
   {
     title: 'WAITER_117',
     period: 'Nov 2024',
+    icon: 'robot',
+    color: '160 110 255',
     description:
       'Smart waiter robot for restaurant service, driven by an Arduino control loop with IoT connectivity.',
     tags: ['Arduino', 'PDE Controlling', 'IoT', 'C++'],

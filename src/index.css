@@ -1765,6 +1765,7 @@ iframe {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* Used by CardListPage (Afterlife, Lab), not by the case-study list. */
 .project-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
@@ -1873,24 +1874,114 @@ iframe {
 /* ============================================================
    Projects
    ============================================================ */
-.project-card {
-  display: flex;
-  height: 100%;
-  min-height: 300px;
-  flex-direction: column;
+/* One project per row: icon tile, then title/date, description and a muted stack
+   line. The whole row is the link, so there is no separate GitHub button.
+
+   Each row sets --project-color (an "R G B" triplet from portfolio.js). It tints the
+   icon tile at rest and the whole row on hover, so every project highlights in its
+   own colour. The default is the accent orange. */
+/* A 794px list centred in the shell, so a row's hover box sits the same distance
+   from both side rails. Once the shell is narrower than that, the margin bottoms
+   out at -17px (the row's padding + border) and the icons line up with the heading. */
+.project-list {
+  display: grid;
+  max-width: 794px;
+  gap: 4px;
+  margin-inline: max(-17px, calc((100% - 794px) / 2));
 }
 
-/* Title and date share a row, with the date pinned right so it lines up across
-   cards regardless of how many lines the title runs to. */
-.project-heading {
+.project-row-link {
+  --project-color: 255 106 0;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  transition: border-color 180ms ease, background 180ms ease;
 }
 
-.project-heading h3 {
+.project-row-link-more {
+  --project-color: 146 163 181;
+}
+
+a.project-row-link:hover,
+a.project-row-link:focus-visible {
+  border-color: rgb(var(--project-color) / 0.26);
+  background: rgb(var(--project-color) / 0.12);
+}
+
+a.project-row-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.project-row-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgb(var(--project-color) / 0.22);
+  border-radius: var(--radius);
+  background: rgb(var(--project-color) / 0.16);
+  color: rgb(var(--project-color));
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.project-row-icon svg {
+  width: 22px;
+  height: 22px;
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+/* On hover the row itself carries the tint, so the tile drops away and the glyph
+   steps forward instead of sitting in a box inside a box. */
+a.project-row-link:hover .project-row-icon,
+a.project-row-link:focus-visible .project-row-icon {
+  border-color: transparent;
+  background: transparent;
+}
+
+a.project-row-link:hover .project-row-icon svg,
+a.project-row-link:focus-visible .project-row-icon svg {
+  transform: scale(1.18);
+  filter: drop-shadow(0 1px 3px rgb(var(--project-color) / 0.55));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.project-row-link:hover .project-row-icon svg,
+  a.project-row-link:focus-visible .project-row-icon svg {
+    transform: none;
+  }
+}
+
+.project-row-body {
   min-width: 0;
+}
+
+.project-row-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.project-row-heading h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 1.06rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+a.project-row-link:hover h3,
+a.project-row-link:focus-visible h3 {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .project-period {
@@ -1903,69 +1994,19 @@ iframe {
   white-space: nowrap;
 }
 
-.project-preview {
-  display: flex;
-  height: 94px;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin: -8px -8px 20px;
-  overflow: hidden;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius);
-  background:
-    radial-gradient(circle at 18% 24%, rgba(255, 106, 0, 0.22), transparent 40%),
-    radial-gradient(circle at 86% 18%, rgba(255, 106, 0, 0.12), transparent 36%),
-    var(--bg-elevated);
+.project-row-description {
+  margin: 4px 0 0;
+  color: var(--text-body);
+  font-size: 0.95rem;
+  line-height: 1.6;
 }
 
-.project-preview span {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  margin: 16px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-strong);
-  font-family: var(--font-ui);
-  font-weight: 500;
-}
-
-:root[data-theme='light'] .project-preview span {
-  background: rgba(255, 255, 255, 0.72);
-}
-
-.project-links {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 28px;
-}
-
-.project-links a {
-  display: inline-flex;
-  min-height: 36px;
-  align-items: center;
-  gap: 8px;
-  border-radius: var(--radius);
-  padding: 0 2px;
-  color: var(--text-strong);
-  font-family: var(--font-ui);
-  font-size: 0.92rem;
-  font-weight: 500;
-  transition: gap 160ms ease, color 160ms ease;
-}
-
-.project-links a:hover {
-  gap: 11px;
-  color: var(--accent);
-}
-
-.project-links small {
+.project-row-tags {
+  margin: 6px 0 0;
   color: var(--text-muted);
-  font-weight: 400;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
 }
 
 /* ============================================================
@@ -4183,6 +4224,26 @@ iframe {
 }
 
 @media (max-width: 720px) {
+  .project-list {
+    margin-inline: -9px;
+  }
+
+  .project-row-link {
+    gap: 12px;
+    padding: 12px 8px;
+  }
+
+  .project-row-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 0.86rem;
+  }
+
+  .project-row-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
   .page-shell,
   .site-nav {
     width: 90%;
