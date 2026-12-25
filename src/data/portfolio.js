@@ -153,16 +153,6 @@ export const brands = [
     ],
   },
   {
-    name: 'Magha Fitness',
-    category: 'Fitness',
-    description: 'Fitness brand - workouts, routines, and healthy-lifestyle content.',
-    links: [
-      { type: 'facebook', href: 'https://www.facebook.com/magha.fitzone' },
-      { type: 'instagram', href: '' },
-      { type: 'tiktok', href: '' },
-    ],
-  },
-  {
     name: 'Emography',
     category: 'Photography',
     logo: '/brands/emography-black.jpg',
@@ -177,8 +167,8 @@ export const brands = [
 // Philanthropy / legacy work shown on the /afterlife page. Placeholder copy - edit freely.
 export const afterlifeItems = [
   {
-    title: 'Magha Philanthropy',
-    description: 'Charitable initiatives under the Magha name — giving back to the communities and causes that matter most.',
+    title: 'Community Giving',
+    description: 'Charitable initiatives — giving back to the communities and causes that matter most.',
     tags: ['Charity', 'Community'],
   },
   {
